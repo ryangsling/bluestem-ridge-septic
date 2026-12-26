@@ -1,0 +1,53 @@
+import type { BookingStore } from "./types";
+
+const TIMEOUT_MS = 8000;
+
+/**
+ * Keeps bookings in the `bookings` table (see supabase/bookings.sql). Talks to
+ * Supabase's REST API directly, so no client library is needed. The secret key
+ * never leaves the server.
+ */
+export function createSupabaseStore(url: string, secretKey: string): BookingStore {
+  const endpoint = `${url.replace(/\/$/, "")}/rest/v1/bookings`;
+  const headers = {
+    apikey: secretKey,
+    Authorization: `Bearer ${secretKey}`,
+    "Content-Type": "application/json",
+  };
+
+  return {
+    async takenTimes(date) {
+      const response = await fetch(
+        `${endpoint}?select=visit_time&visit_date=eq.${encodeURIComponent(date)}`,
+        { headers, cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) },
+      );
+      if (!response.ok) throw new Error(`Supabase read failed: ${response.status}`);
+      const rows = (await response.json()) as { visit_time: string }[];
+      // Postgres returns "10:00:00".
+      return new Set(rows.map((row) => row.visit_time.slice(0, 5)));
+    },
+
+    async save(reference, request) {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { ...headers, Prefer: "return=minimal" },
+        body: JSON.stringify({
+          reference,
+          visit_date: request.date,
+          visit_time: request.time,
+          service: request.service,
+          name: request.name,
+          phone: request.phone,
+          address: request.address,
+          notes: request.notes,
+          source: request.source,
+        }),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      // The unique constraint on date and time turned it down.
+      if (response.status === 409) return false;
+      if (!response.ok) throw new Error(`Supabase write failed: ${response.status}`);
+      return true;
+    },
+  };
+}
