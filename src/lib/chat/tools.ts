@@ -38,17 +38,35 @@ export const chatTools = [
 
 export type ToolOutcome = { result: unknown; confirmation?: BookingConfirmation };
 
-/** Runs one tool. The arguments come from the model, so nothing in them is trusted. */
-export async function runChatTool(name: string, args: Record<string, unknown>): Promise<ToolOutcome> {
+const EMERGENCY_WORDS = /\b(back(ing|ed|s) up|overflow(ing|ed|s)?|burst|sewage (is |was )?(in|on|coming|everywhere))\b/i;
+
+/** True when the visitor describes a backup. The model misses some of these. */
+export function soundsLikeEmergency(visitorMessages: string[]): boolean {
+  return visitorMessages.some((message) => EMERGENCY_WORDS.test(message));
+}
+
+/**
+ * Runs one tool. The arguments come from the model, so nothing in them is
+ * trusted. `isBackup` comes from the visitor's own words and always wins.
+ */
+export async function runChatTool(
+  name: string,
+  args: Record<string, unknown>,
+  isBackup: boolean,
+): Promise<ToolOutcome> {
+  const isEmergency = isBackup || args.emergency === true;
   switch (name) {
     case "list_open_days":
-      return { result: getDays({ emergency: args.emergency === true }) };
+      return { result: getDays({ emergency: isEmergency }) };
     case "get_open_times": {
-      const slots = typeof args.date === "string" ? await getSlots(args.date, { emergency: args.emergency === true }) : null;
+      const slots = typeof args.date === "string" ? await getSlots(args.date, { emergency: isEmergency }) : null;
       return { result: slots ?? { error: "No visits that day. Pick a day marked open." } };
     }
     case "book_visit": {
-      const parsed = readBooking({ ...args, source: "chat" }, "chat");
+      const parsed = readBooking(
+        { ...args, source: "chat", ...(isBackup && { service: business.booking.emergency.service }) },
+        "chat",
+      );
       if ("error" in parsed) return { result: { ok: false, error: parsed.error } };
       const booked = await createBooking(parsed.booking);
       return booked.ok

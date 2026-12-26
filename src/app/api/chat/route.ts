@@ -1,5 +1,5 @@
 import { chatInstructions } from "@/lib/chat/instructions";
-import { chatTools, runChatTool } from "@/lib/chat/tools";
+import { chatTools, runChatTool, soundsLikeEmergency } from "@/lib/chat/tools";
 import type { ChatReply, ChatTurn } from "@/lib/chat/types";
 import type { BookingConfirmation } from "@/lib/booking/types";
 import { createLimiter, isSameOrigin, visitorOf } from "@/lib/guard";
@@ -72,6 +72,7 @@ export async function POST(request: Request) {
     { role: "system", content: chatInstructions(new Date()) },
     ...turns.map((turn) => ({ role: turn.role, content: turn.text })),
   ];
+  const isBackup = soundsLikeEmergency(turns.filter((turn) => turn.role === "user").map((turn) => turn.text));
   let confirmation: BookingConfirmation | undefined;
 
   try {
@@ -110,7 +111,7 @@ export async function POST(request: Request) {
 
       messages.push({ role: "assistant", content: message.content ?? null, tool_calls: message.tool_calls });
       for (const call of message.tool_calls) {
-        const outcome = await runChatTool(call.function.name, parseArguments(call.function.arguments));
+        const outcome = await runChatTool(call.function.name, parseArguments(call.function.arguments), isBackup);
         confirmation = outcome.confirmation ?? confirmation;
         messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(outcome.result) });
       }
