@@ -49,6 +49,12 @@ function parseArguments(raw: string): Record<string, unknown> {
   }
 }
 
+/** Smaller models sometimes write the same paragraph twice in one reply. */
+function withoutRepeats(reply: string): string {
+  const paragraphs = reply.split(/\n+/).map((paragraph) => paragraph.trim());
+  return paragraphs.filter((paragraph, index) => paragraph && paragraphs.indexOf(paragraph) === index).join("\n\n");
+}
+
 export async function POST(request: Request) {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) {
@@ -95,7 +101,7 @@ export async function POST(request: Request) {
       if (!message) return fail("failed", 502);
 
       if (!message.tool_calls?.length) {
-        const reply = message.content?.trim();
+        const reply = withoutRepeats(message.content ?? "");
         if (!reply) return fail("failed", 502);
         return Response.json({ reply, confirmation } satisfies ChatReply, {
           headers: { "Cache-Control": "no-store" },
