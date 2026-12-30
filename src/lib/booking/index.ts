@@ -2,7 +2,7 @@ import { after } from "next/server";
 
 import { business } from "@/config/business";
 import { sendOwnerAlert } from "@/lib/owner-alert";
-import { voiceReview } from "@/lib/call/confirmation";
+import { confirmedAfterCall, voiceReview } from "@/lib/call/confirmation";
 
 import { memoryStore } from "./memory-store";
 import { describeSlot, formatTime, isEmergency, listDays, listSlotTimes } from "./schedule";
@@ -72,17 +72,29 @@ export async function createBooking(request: BookingRequest): Promise<BookingRes
   if (!emergency && isSampleBooking(request.date, request.time)) return { ok: false, reason: "slot_taken" };
 
   if (request.source === "phone") {
-    const review = await voiceReview(request);
-    if (review) return { ok: false, reason: "review", ...review };
+    const submitted = request.notes?.endsWith("[YES]");
+    const details = { ...request, notes: request.notes?.replace(/\s*\[YES\]$/, "") ?? "" };
+    const review = voiceReview(details);
+    if (!submitted || !review.readback || !request.callId) return { ok: false, reason: "review", ...review };
+    const { readback } = review;
+    const { callId } = request;
+    after(async () => {
+      if (await confirmedAfterCall(callId, readback)) await save(details);
+    });
+    return { ok: false, reason: "pending", instruction: business.booking.voice.pending };
   }
 
-  const reference = `BR-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-  if (!(await bookings.save(reference, request))) {
-    const retry = await findRetry();
-    return retry ? { ok: true, confirmation: confirm(retry) } : { ok: false, reason: "slot_taken" };
-  }
+  return save(request);
 
-  const confirmation = confirm(reference);
-  after(() => sendOwnerAlert(bookings, request, confirmation));
-  return { ok: true, confirmation };
+  async function save(request: BookingRequest): Promise<BookingResult> {
+    const reference = `BR-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+    if (!(await bookings.save(reference, request))) {
+      const retry = await findRetry();
+      return retry ? { ok: true, confirmation: confirm(retry) } : { ok: false, reason: "slot_taken" };
+    }
+
+    const confirmation = confirm(reference);
+    after(() => sendOwnerAlert(bookings, request, confirmation));
+    return { ok: true, confirmation };
+  }
 }

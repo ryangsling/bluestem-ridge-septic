@@ -369,7 +369,7 @@ export const business = {
   coverage: {
     heading: "Check your ZIP code",
     label: "ZIP code",
-    placeholder: "78006",
+    placeholder: "78013",
     submit: "Check",
     invalid: "Enter a 5-digit ZIP code.",
     yes: "Yes, we cover {zip}",
@@ -377,7 +377,7 @@ export const business = {
     no: "We don't get out to {zip}",
     noText: "A company closer to you will be quicker and cheaper.",
     cta: "Book a pump-out",
-    zips: ["78006", "78013", "78015", "78070", "78133", "78163", "78606", "78620", "78676"],
+    zips: ["78013", "78070", "78133", "78163", "78606", "78620", "78676"],
   },
 
   faqSection: { heading: "Common questions" },
@@ -392,7 +392,8 @@ export const business = {
 
   booking: {
     voice: {
-      review: "Read readback verbatim, including every detail. Wait for a separate explicit yes. Only then call book_visit again with identical details. If corrected, review everything again. Nothing has been booked.",
+      pending: "Pending transcript verification after hangup. Say the request is not confirmed yet and end the call now. Do not retry.",
+      review: "Read readback verbatim, including every detail. Wait for a separate explicit yes. Only then call book_visit again with identical details, appending [YES] to notes. If corrected, review everything again. Nothing has been booked.",
       missing: "Ask for the missing or unclear detail. Confirm the spelling of the first and last name, the house number, street and a town in the service area.",
       unavailable: "I couldn't verify the confirmation. Nothing has been booked. Please try again.",
       readback: "Please confirm: {name}, {phone}, {address}. {service}, {day}, {date} at {time}, Central time. Price: {price}.{notes} Should I book this demo visit? Please say yes or no.",

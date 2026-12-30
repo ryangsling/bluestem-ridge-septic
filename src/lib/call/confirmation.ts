@@ -21,7 +21,7 @@ export function accepted(transcript: Turn[], readback: string) {
     && words(question.text!) === words(readback);
 }
 
-export async function voiceReview(request: BookingRequest) {
+export function voiceReview(request: BookingRequest) {
   const { name, address, phone, date, time, service, notes, callId } = request;
   const town = business.serviceArea.towns.find(town => (` ${words(address)} `).includes(` ${words(town)} `));
   if (!callId || !town || !/^\d+\s+\S+/.test(address) || !/^\p{L}[\p{L}'’-]*\s+\p{L}[\p{L} '’-]*$/u.test(name)) {
@@ -33,20 +33,27 @@ export async function voiceReview(request: BookingRequest) {
     name, address, service, price, day: slot.dayName, date: slot.dateLabel, time: slot.timeLabel,
     phone: phone.split("").join(" "), notes: notes ? fill(voice.notes, { notes }) : "",
   });
-  const { CARTESIA_API_KEY, CARTESIA_AGENT_ID } = process.env;
-  if (!CARTESIA_API_KEY || !CARTESIA_AGENT_ID) return { instruction: voice.unavailable };
-  const response = await fetch(`https://api.cartesia.ai/agents/calls/${encodeURIComponent(callId)}`, {
-    headers: { "X-API-Key": CARTESIA_API_KEY, "Cartesia-Version": "2026-08-14" },
-    cache: "no-store",
-    signal: AbortSignal.timeout(5000),
-  });
-  if (!response.ok) {
-    console.warn("Voice confirmation lookup failed", response.status);
-    return { instruction: voice.unavailable };
-  }
-  const call = await response.json();
-  console.info("Voice verification", call.status, call.agent_id === CARTESIA_AGENT_ID, call.transcript?.length, call.transcript?.at(-1)?.role);
-  if (call.agent_id !== CARTESIA_AGENT_ID || call.status !== "active") return { instruction: voice.unavailable };
-  if (accepted(call.transcript ?? [], readback)) return null;
   return { readback, instruction: voice.review };
+}
+
+export async function confirmedAfterCall(callId: string, readback: string) {
+  const { CARTESIA_API_KEY, CARTESIA_AGENT_ID } = process.env;
+  if (!CARTESIA_API_KEY || !CARTESIA_AGENT_ID) return false;
+  for (let attempt = 0; attempt < 24; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 4000));
+    const response = await fetch(`https://api.cartesia.ai/agents/calls/${encodeURIComponent(callId)}`, {
+      headers: { "X-API-Key": CARTESIA_API_KEY, "Cartesia-Version": "2026-08-14" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return false;
+    const call = await response.json();
+    if (call.agent_id !== CARTESIA_AGENT_ID) return false;
+    if (call.status === "completed" && call.transcript?.length) {
+      const valid = accepted(call.transcript, readback);
+      console.info("Voice review verified", valid);
+      return valid;
+    }
+  }
+  return false;
 }

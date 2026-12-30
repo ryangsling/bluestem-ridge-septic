@@ -10,6 +10,7 @@ import { createLimiter, visitorOf } from "@/lib/guard";
  * Used by the booking form and by the phone agent, which calls it from
  * Cartesia's servers, so it can't insist on requests from our own pages.
  */
+export const maxDuration = 180;
 const isOverLimit = createLimiter(20, 10 * 60 * 1000);
 
 function fail(error: string, status: number) {
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
   try {
     const result = await createBooking(parsed.booking);
     if (result.ok) return Response.json({ ok: true, confirmation: result.confirmation });
-    if (result.reason === "review") return Response.json(result);
+    if (result.reason === "review" || result.reason === "pending") return Response.json(result);
     return result.reason === "slot_taken"
       ? fail("That time was just taken. Offer another.", 409)
       : fail("That day or time isn't open for visits.", 422);
