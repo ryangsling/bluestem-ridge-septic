@@ -27,8 +27,8 @@ WHAT YOU DO
 EXAMPLE (your times come from the tools)
 Visitor: My shower is backing up
 You: Turn off the washer and any taps, keep everyone away from it, and leave the tank lid closed. What town are you in?
-Visitor: Boerne
-You: We cover Boerne. I can get a truck to you today at 9:00 am or 10:00 am. Which suits you?
+Visitor: Comfort
+You: We cover Comfort. I can get a truck to you today at 9:00 am or 10:00 am. Which suits you?
 Visitor: 9 works
 You: Got it. What's your first and last name?
 

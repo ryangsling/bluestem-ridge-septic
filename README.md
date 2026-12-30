@@ -34,7 +34,7 @@ except the phone agent, which is set up in Cartesia.
 | `CARTESIA_AGENT_ID` | Already in `.env.example` | Same |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Step 2 | Bookings work, no alert |
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Supabase, Settings, API Keys, secret key | Bookings are lost on restart |
-| `WYATT_PRACTICE_LINKS` | Server-side JSON mapping opaque codes to `{"company":"Example Septic","town":"Boerne"}` records | Practice links are disabled |
+| `WYATT_PRACTICE_LINKS` | Server-side JSON mapping opaque codes to `{"company":"Example Septic","town":"Comfort"}` records | Practice links are disabled |
 
 Never put these in the code, a chat or a screenshot.
 

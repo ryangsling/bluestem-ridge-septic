@@ -48,6 +48,7 @@ export type BookingConfirmation = {
 };
 
 export type BookingResult =
+  | { ok: false; reason: "review"; instruction: string; readback?: string }
   | { ok: true; confirmation: BookingConfirmation }
   | { ok: false; reason: "slot_taken" | "invalid" };
 

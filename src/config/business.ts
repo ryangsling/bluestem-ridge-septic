@@ -71,7 +71,7 @@ export const business = {
   },
 
   hero: {
-    serviceLine: "Septic pump-outs in Boerne and the Hill Country",
+    serviceLine: "Septic pump-outs in Comfort and the Hill Country",
     heading: "How full is your septic tank?",
     text: "Slide to your last pump-out to see where you stand and what it costs.",
     sliderLabel: "Last pumped",
@@ -315,13 +315,12 @@ export const business = {
     heading: "Do we cover your road?",
     text: "We run trucks across the Hill Country, north and west of San Antonio.",
     towns: [
-      "Boerne",
+      "Comfort",
       "Bulverde",
       "Spring Branch",
       "Blanco",
       "Wimberley",
       "Dripping Springs",
-      "Comfort",
       "Canyon Lake",
     ],
   },
@@ -332,11 +331,11 @@ export const business = {
     "Your crew and truck photos go here",
   ],
 
-  boerne: {
-    town: "Boerne",
-    href: "/areas/boerne",
-    title: "Septic service in Boerne",
-    intro: `A routine pump-out is ${PUMP_OUT} for most homes in our Boerne service area. Check ZIP codes 78006 and 78015, then tell us where the truck can reach your tank.`,
+  comfort: {
+    town: "Comfort",
+    href: "/areas/comfort",
+    title: "Septic service in Comfort",
+    intro: `A routine pump-out is ${PUMP_OUT} for most homes in our Comfort service area. If you live outside Comfort along I-10, tell us which exit leads to your driveway and where the truck can turn around.`,
     sections: [
       {
         heading: "Tell us how to reach the tank",
@@ -344,7 +343,7 @@ export const business = {
       },
       {
         heading: "Check the address before you book",
-        text: "A Boerne mailing address can be inside or outside city limits. If you've just moved in and aren't sure whether the house has septic or city sewer, check the property records or ask the seller before scheduling a pump-out.",
+        text: "If you've just moved in and aren't sure whether the house has septic or city sewer, check the property records or ask the seller before scheduling a pump-out.",
       },
     ],
   },
@@ -353,7 +352,6 @@ export const business = {
     href: "/privacy",
     title: "Privacy notice",
     heading: "Your details on this demo",
-    draft: "Draft for Asif and Alif to approve. Bracketed details are pending confirmation.",
     shortNotice: "This is a demo. Calls with Wyatt, our AI dispatcher, are recorded. Please don't share real private details.",
     linkText: "How we handle your details",
     intro: "Bluestem Ridge Septic is a demonstration run by Incodet. It is not a real septic company, and no truck will come. If you have a real septic problem, please call a local company.",
@@ -362,10 +360,10 @@ export const business = {
       { heading: "When you book", text: "We save the name, phone number, address, visit time and notes you give. The Incodet team gets an alert with those details, the way a real owner would." },
       { heading: "What we don't do", text: "We don't sell your details. We don't call, text or email you because you tried the demo, unless you ask us to." },
       { heading: "Who handles the data for us", text: "Cartesia runs the calls. Supabase stores bookings when configured. Telegram delivers our alerts. Vercel hosts this site. OpenRouter passes website chat messages to an OpenAI or Anthropic model." },
-      { heading: "Proposed retention", text: "The proposed retention for demo bookings is [14] days, pending an automated deletion job. Alerts are deleted after [number] days. Call recordings and transcripts are kept for [check the Cartesia setting, then write the number]." },
-      { heading: "Deleting your details", text: "Email [address] with the phone number you gave and we will delete your details within [number] days." },
+      { heading: "How long we keep it", text: "An hourly cleanup removes demo bookings older than 14 days. Telegram alerts stay in our chat until manually deleted. Cartesia stores call recordings and transcripts. We have no confirmed automatic deletion date for those records. Our Cartesia account allows data to be used to improve its models." },
+      { heading: "Deleting your details", text: "Email ahmedalif1371@gmail.com with the phone number you gave or your booking reference. We aim to respond within 7 days, delete matching records we control and explain any limits on deletion." },
     ],
-    updated: "Last updated: [date]",
+    updated: "Last updated: December 30, 2026",
   },
 
   coverage: {
@@ -393,6 +391,13 @@ export const business = {
   ] satisfies Faq[],
 
   booking: {
+    voice: {
+      review: "Read readback verbatim, including every detail. Wait for a separate explicit yes. Only then call book_visit again with identical details. If corrected, review everything again. Nothing has been booked.",
+      missing: "Ask for the missing or unclear detail. Confirm the spelling of the first and last name, the house number, street and a town in the service area.",
+      unavailable: "I couldn't verify the confirmation. Nothing has been booked. Please try again.",
+      readback: "Please confirm: {name}, {phone}, {address}. {service}, {day}, {date} at {time}, Central time. Price: {price}.{notes} Should I book this demo visit? Please say yes or no.",
+      notes: " Notes: {notes}.",
+    },
     /** The section's id, so any page can link to it. */
     anchor: "book",
     heading: "Book a visit",
@@ -449,7 +454,7 @@ export const business = {
     greeting: "Hi, I'm Wyatt, the AI dispatcher. Ask me about prices, your road, or a time to come out.",
     suggestions: [
       "What does a pump-out cost?",
-      "Do you cover Boerne?",
+      "Do you cover Comfort?",
       "My drains are backing up",
       "Book a visit",
     ],

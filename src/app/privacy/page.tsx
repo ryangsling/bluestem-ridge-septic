@@ -12,7 +12,6 @@ export default function PrivacyPage() {
       <section className="bg-deep pt-28 pb-12 text-paper lg:pt-36 lg:pb-20">
         <div className="container-site">
           <h1 className="type-display">{privacy.heading}</h1>
-          <p className="mt-5 max-w-[55ch] text-lg">{privacy.draft}</p>
         </div>
       </section>
       <div className="section-y container-site">

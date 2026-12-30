@@ -154,8 +154,8 @@ function Area() {
         <ul className="grid grid-cols-2 content-start gap-x-6 lg:gap-x-10">
           {serviceArea.towns.map((town) => (
             <li key={town} className="border-t border-border py-3 text-xl leading-tight font-medium tracking-[-0.035em] lg:py-5 lg:text-[2rem]">
-              {town === business.boerne.town ? (
-                <Link href={business.boerne.href} className="underline decoration-1 underline-offset-4">{town}</Link>
+              {town === business.comfort.town ? (
+                <Link href={business.comfort.href} className="underline decoration-1 underline-offset-4">{town}</Link>
               ) : town}
             </li>
           ))}

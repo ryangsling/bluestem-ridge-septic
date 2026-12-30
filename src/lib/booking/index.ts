@@ -2,6 +2,7 @@ import { after } from "next/server";
 
 import { business } from "@/config/business";
 import { sendOwnerAlert } from "@/lib/owner-alert";
+import { voiceReview } from "@/lib/call/confirmation";
 
 import { memoryStore } from "./memory-store";
 import { describeSlot, formatTime, isEmergency, listDays, listSlotTimes } from "./schedule";
@@ -69,6 +70,11 @@ export async function createBooking(request: BookingRequest): Promise<BookingRes
   const times = listSlotTimes(request.date, emergency);
   if (!times?.includes(request.time)) return { ok: false, reason: "invalid" };
   if (!emergency && isSampleBooking(request.date, request.time)) return { ok: false, reason: "slot_taken" };
+
+  if (request.source === "phone") {
+    const review = await voiceReview(request);
+    if (review) return { ok: false, reason: "review", ...review };
+  }
 
   const reference = `BR-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
   if (!(await bookings.save(reference, request))) {

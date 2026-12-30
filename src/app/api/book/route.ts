@@ -34,12 +34,16 @@ export async function POST(request: Request) {
   // Honeypot: real visitors never see or fill this field.
   if (input.company) return fail("Rejected", 400);
 
-  const parsed = readBooking(input, input.call_id ? "phone" : "website");
+  const voice = Boolean(input.call_id) || input.source === "phone";
+  if (voice) input.source = "phone";
+  const parsed = readBooking(input, voice ? "phone" : "website");
   if ("error" in parsed) return fail(parsed.error, 422);
+  if (voice && !parsed.booking.callId) return fail(business.booking.voice.unavailable, 422);
 
   try {
     const result = await createBooking(parsed.booking);
     if (result.ok) return Response.json({ ok: true, confirmation: result.confirmation });
+    if (result.reason === "review") return Response.json(result);
     return result.reason === "slot_taken"
       ? fail("That time was just taken. Offer another.", 409)
       : fail("That day or time isn't open for visits.", 422);
