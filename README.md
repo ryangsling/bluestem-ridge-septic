@@ -10,7 +10,10 @@ except the phone agent, which is set up in Cartesia.
 
 ## Put it online
 
-1. **Supabase**: open SQL Editor, paste `supabase/bookings.sql`, press Run.
+1. **Supabase**: use `supabase/isolated-demo.sql` for the shared demo database.
+   Set `SUPABASE_PUBLISHABLE_KEY` and use a random demo token for `SUPABASE_SECRET_KEY`.
+   The SQL uses the token's SHA-256 digest. For a dedicated database without
+   practice links, use `supabase/bookings.sql` and its service key instead.
 2. **Telegram**: message @BotFather, send `/newbot`, and keep the token. Send
    your new bot any message, then open
    `https://api.telegram.org/bot<token>/getUpdates` and copy `chat.id`.
@@ -20,9 +23,8 @@ except the phone agent, which is set up in Cartesia.
 5. **Cartesia**: point the agent's three tools at
    `https://septic.incodet.com/api/availability` and `/api/book`, and give the
    two calendar tools an `emergency` query parameter (true for a backup).
-   Map `call_id` on the booking tool to Cartesia's `system__conversation_id`.
-   For practice links, map `practice_mode` from the Cartesia dynamic variable
-   on all three tools, in the query for availability and the JSON body for booking.
+   Map `call_id` to Cartesia's `system__conversation_id` on all three tools,
+   in the query for availability and the JSON body for booking.
    Verify these mappings before enabling practice links.
 
 | Variable | Where it comes from | Without it |

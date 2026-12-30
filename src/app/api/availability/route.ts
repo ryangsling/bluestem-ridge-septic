@@ -2,6 +2,7 @@ import { connection } from "next/server";
 
 import { business } from "@/config/business";
 import { getDays, getSlots } from "@/lib/booking";
+import { practiceCall } from "@/lib/call/practice";
 
 /**
  * GET /api/availability           -> { days }   the bookable days ahead
@@ -16,7 +17,7 @@ export async function GET(request: Request) {
   await connection();
 
   const { searchParams } = new URL(request.url);
-  if (searchParams.get("practice_mode") === "true") {
+  if (searchParams.get("practice_mode") === "true" || await practiceCall(searchParams.get("call_id"))) {
     return Response.json({ error: business.practice.toolsDisabled }, { status: 403 });
   }
   const date = searchParams.get("date");

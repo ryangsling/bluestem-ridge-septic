@@ -1,5 +1,5 @@
 import { business } from "@/config/business";
-import { practiceSession } from "@/lib/call/practice";
+import { practiceCall, practiceSession } from "@/lib/call/practice";
 import type { CallSession } from "@/lib/call/types";
 import { createLimiter, isSameOrigin, visitorOf } from "@/lib/guard";
 
@@ -63,11 +63,12 @@ export async function POST(request: Request) {
       console.error(`[call-session] Cartesia answered ${response.status}: ${detail}`);
       return fail("upstream", 502);
     }
-    const { url, token } = (await response.json()) as Partial<CallSession>;
+    const { url, token, call_id } = await response.json();
     if (!url || !token) {
       console.error("[call-session] Cartesia answered without a url or token.");
       return fail("upstream", 502);
     }
+    if (practice) await practiceCall(call_id, true);
     return Response.json({ url, token, ...(practice && { maxSeconds: business.practice.seconds }) } satisfies CallSession, {
       headers: { "Cache-Control": "no-store" },
     });

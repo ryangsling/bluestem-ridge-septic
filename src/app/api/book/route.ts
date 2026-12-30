@@ -1,6 +1,7 @@
 import { business } from "@/config/business";
 import { createBooking } from "@/lib/booking";
 import { readBooking } from "@/lib/booking/validate";
+import { practiceCall } from "@/lib/call/practice";
 import { createLimiter, visitorOf } from "@/lib/guard";
 
 /**
@@ -26,14 +27,14 @@ export async function POST(request: Request) {
   }
   if (typeof body !== "object" || body === null) return fail("Invalid body", 400);
   const input = body as Record<string, unknown>;
-  if (input.practice_mode === true || input.practice_mode === "true") {
+  if (input.practice_mode === true || input.practice_mode === "true" || await practiceCall(input.call_id)) {
     return fail(business.practice.toolsDisabled, 403);
   }
 
   // Honeypot: real visitors never see or fill this field.
   if (input.company) return fail("Rejected", 400);
 
-  const parsed = readBooking(input, "website");
+  const parsed = readBooking(input, input.call_id ? "phone" : "website");
   if ("error" in parsed) return fail(parsed.error, 422);
 
   try {

@@ -8,10 +8,12 @@ const TIMEOUT_MS = 8000;
  * never leaves the server.
  */
 export function createSupabaseStore(url: string, secretKey: string): BookingStore {
-  const endpoint = `${url.replace(/\/$/, "")}/rest/v1/bookings`;
+  const publicKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+  const table = publicKey ? "septic_demo_bookings" : "bookings";
+  const endpoint = `${url.replace(/\/$/, "")}/rest/v1/${table}`;
   const headers = {
-    apikey: secretKey,
-    Authorization: `Bearer ${secretKey}`,
+    apikey: publicKey ?? secretKey,
+    ...(publicKey ? { "x-septic-demo": secretKey } : { Authorization: `Bearer ${secretKey}` }),
     "Content-Type": "application/json",
   };
 
