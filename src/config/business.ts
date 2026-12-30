@@ -95,7 +95,7 @@ export const business = {
   },
 
   practice: {
-    greeting: "This is Wyatt, the AI on Incodet's demo line, and calls are recorded. I'll answer as {{practice_company}} in {{practice_town}} for about a minute. Nothing gets booked. Go ahead and be your customer.",
+    greeting: "I'll answer as {{practice_company}} in {{practice_town}} for about a minute. Nothing gets booked. Go ahead and be your customer.",
     instructions: "You are Wyatt, an AI receptionist practicing for {{practice_company}} in {{practice_town}}. This is a demo. Use only what the caller tells you. Never call tools, collect private details, make a booking or promise a visit. If asked about a price or an open time, say: On your real setup I'd use your prices and your calendar here. If a dangerous situation sounds real, stop pretending and ask whether it's real.",
     seconds: 60,
     toolsDisabled: "Booking tools are unavailable during practice calls.",
@@ -476,6 +476,8 @@ export const business = {
       failed: "That didn't go through. Try again, or call us.",
     },
     call: {
+      disclosure: "This is Wyatt, the AI on Incodet's demo line, and calls are recorded.",
+      openingQuestion: "Should I answer as Bluestem Ridge Septic, or as your own company?",
       intro: "Talk to Wyatt here, just like a phone call.",
       start: "Start talking",
       startAgain: "Call again",

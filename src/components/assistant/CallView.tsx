@@ -2,6 +2,7 @@
 
 import { Mic, MicOff, PhoneOff } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 
 import { buttonClasses } from "@/components/button-styles";
 import { business } from "@/config/business";
@@ -33,9 +34,14 @@ function statusText({ state }: ReturnType<typeof useAgentCall>): string {
 
 export function CallView({ call }: { call: ReturnType<typeof useAgentCall> }) {
   const { state, seconds, start, end, toggleMute } = call;
+  const intro = useRef<HTMLAudioElement>(null);
+  useEffect(() => {
+    void import("livekit-client").catch(() => undefined);
+  }, []);
 
   return (
     <div className="p-4">
+      <audio ref={intro} preload="auto" src="/wyatt-intro.mp3" />
       <div className="flex items-baseline justify-between gap-4">
         <p role="status" className="text-lg">{statusText(call)}</p>
         {state.status === "live" ? <p className="type-h3 tabular-nums">{clock(seconds)}</p> : null}
@@ -54,7 +60,7 @@ export function CallView({ call }: { call: ReturnType<typeof useAgentCall> }) {
         </div>
       ) : (
         <>
-          <button type="button" disabled={state.status === "connecting"} onClick={start} className={buttonClasses("main", "mt-5 w-full")}>
+          <button type="button" disabled={state.status === "connecting"} onClick={() => start(intro.current)} className={buttonClasses("main", "mt-5 w-full")}>
             <Mic aria-hidden="true" className="size-5" />
             {state.status === "ready" || state.status === "connecting" ? words.start : words.startAgain}
           </button>

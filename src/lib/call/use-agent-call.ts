@@ -11,10 +11,13 @@ class CallFailure extends Error {
   }
 }
 
-async function requestSession(): Promise<CallSession> {
+async function requestSession(localIntro: boolean): Promise<CallSession> {
   const code = new URLSearchParams(window.location.search).get("for");
   const query = code === null ? "" : `?${new URLSearchParams({ for: code })}`;
-  const response = await fetch(`/api/call-session${query}`, { method: "POST" });
+  const response = await fetch(`/api/call-session${query}`, {
+    method: "POST",
+    headers: localIntro ? { "X-Wyatt-Intro": "local" } : {},
+  });
   if (response.status === 429) throw new CallFailure("busy");
   if (!response.ok) throw new CallFailure("failed");
   return (await response.json()) as CallSession;
@@ -29,6 +32,7 @@ export function useAgentCall(maxSeconds: number) {
   const [state, setState] = useState<CallState>({ status: "ready" });
   const [seconds, setSeconds] = useState(0);
   const room = useRef<Room | null>(null);
+  const greeting = useRef<HTMLAudioElement | null>(null);
   const microphone = useRef<LocalAudioTrack | null>(null);
   const sessionLimit = useRef(maxSeconds);
   const audioElements = useRef<HTMLMediaElement[]>([]);
@@ -37,11 +41,16 @@ export function useAgentCall(maxSeconds: number) {
 
   const release = useCallback(() => {
     attempt.current += 1;
+    greeting.current?.pause();
+    greeting.current = null;
     const current = room.current;
     room.current = null;
     microphone.current?.stop();
     microphone.current = null;
-    audioElements.current.forEach((element) => element.remove());
+    audioElements.current.forEach((element) => {
+      element.pause();
+      element.remove();
+    });
     audioElements.current = [];
     void current?.disconnect();
   }, []);
@@ -51,7 +60,7 @@ export function useAgentCall(maxSeconds: number) {
     setState({ status: "ended" });
   }, [release]);
 
-  const start = useCallback(async () => {
+  const start = useCallback(async (intro: HTMLAudioElement | null) => {
     release();
     const id = attempt.current;
     const stale = () => attempt.current !== id;
@@ -59,7 +68,18 @@ export function useAgentCall(maxSeconds: number) {
     setState({ status: "connecting" });
 
     try {
+      // Start from the user gesture while the microphone and session are prepared.
+      greeting.current = intro;
+      if (intro) intro.currentTime = 0;
+      const finished = new Promise<boolean>((resolve) => {
+        if (!intro) return resolve(false);
+        intro.onended = () => resolve(true);
+        intro.onpause = () => resolve(intro.ended);
+        intro.onerror = () => resolve(false);
+      });
+      const started = intro?.play().then(() => true, () => false);
       const { Room, RoomEvent, Track, createLocalAudioTrack } = await import("livekit-client");
+      if (stale()) return;
 
       let track: LocalAudioTrack;
       try {
@@ -74,7 +94,11 @@ export function useAgentCall(maxSeconds: number) {
       if (stale()) return track.stop();
       microphone.current = track;
 
-      const session = await requestSession();
+      const localIntro = await started ?? false;
+      if (stale()) return;
+      const session = await requestSession(localIntro);
+      if (stale()) return;
+      if (localIntro && !(await finished)) throw new CallFailure("failed");
       if (stale()) return;
       sessionLimit.current = session.maxSeconds ?? maxSeconds;
 
@@ -104,9 +128,10 @@ export function useAgentCall(maxSeconds: number) {
 
       await next.connect(session.url, session.token);
       if (stale()) return void next.disconnect();
-      await next.localParticipant.publishTrack(track);
-      // Safari can hold audio back until it is asked to play after a tap.
-      await next.startAudio().catch(() => undefined);
+      await Promise.all([
+        next.localParticipant.publishTrack(track),
+        next.startAudio().catch(() => undefined),
+      ]);
       if (stale()) return;
       setState({ status: "live", agentSpeaking: false, muted: false });
     } catch (error) {

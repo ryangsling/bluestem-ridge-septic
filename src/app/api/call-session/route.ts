@@ -41,7 +41,8 @@ export async function POST(request: Request) {
 
   try {
     const code = new URL(request.url).searchParams.get("for");
-    const practice = code === null ? null : practiceSession(code);
+    const localIntro = request.headers.get("X-Wyatt-Intro") === "local";
+    const practice = code === null ? null : practiceSession(code, localIntro);
     if (code !== null && !practice) return fail("unknown_practice_link", 404);
     const response = await fetch(
       `${baseUrl}/v1/agents/webrtc/${encodeURIComponent(agentId)}/sessions`,
@@ -52,7 +53,10 @@ export async function POST(request: Request) {
           "Content-Type": "application/json",
           "X-API-Key": apiKey,
         },
-        body: JSON.stringify(practice ?? { dynamic_variables: { practice_mode: false } }),
+        body: JSON.stringify(practice ?? {
+          dynamic_variables: { practice_mode: false },
+          config_overrides: localIntro ? { initial_message: business.assistant.call.openingQuestion } : undefined,
+        }),
         cache: "no-store",
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       },
