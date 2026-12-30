@@ -392,7 +392,8 @@ export const business = {
 
   booking: {
     voice: {
-      pending: "Pending transcript verification after hangup. Say the request is not confirmed yet and end the call now. Do not retry.",
+      pending: "Pending transcript verification after hangup. Say once that the request is pending. If asked, explain that a real owner would normally call to confirm, but this demo sends no callbacks. Do not retry.",
+      houseNumber: "Ask once for the house number. If the caller says there is none, keep the street and town, add No house number to notes for owner review and prepare a new readback. Never invent a number.",
       review: "Read readback verbatim, including every detail. Wait for a separate explicit yes. Only then call book_visit again with identical details, appending [YES] to notes. If corrected, review everything again. Nothing has been booked.",
       missing: "Ask for the missing or unclear detail. Confirm the spelling of the first and last name, the house number, street and a town in the service area.",
       unavailable: "I couldn't verify the confirmation. Nothing has been booked. Please try again.",
