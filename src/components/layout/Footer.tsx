@@ -58,11 +58,14 @@ export function Footer() {
           </div>
         </div>
 
-        <p className="mt-12">
+        <div className="mt-12 flex flex-wrap gap-x-6 gap-y-2">
           <a href={business.demo.link.href} className="underline underline-offset-4">
             {footer.rights}
           </a>
-        </p>
+          <Link href={business.privacy.href} className="underline underline-offset-4">
+            {business.privacy.title}
+          </Link>
+        </div>
       </div>
       {/* The name, set as wide as the page and cut by the bottom edge. */}
       <p aria-hidden="true" className="mt-8 -mb-[0.24em] text-center text-[14.6vw] leading-none font-medium tracking-[-0.06em] whitespace-nowrap select-none">

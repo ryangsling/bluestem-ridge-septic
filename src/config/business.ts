@@ -36,7 +36,7 @@ export const business = {
   demo: {
     label: "Demo by Incodet",
     banner: "This isn't a real company, so no truck will come.",
-    link: { text: "Get one like this", href: "https://incodet.com" },
+    link: { text: "Get one like this", href: "https://www.incodet.com/septic#pricing" },
     bookingNote: "Demo booking. Please use a made-up name and number.",
     phoneLabel: "Demo line",
     phoneNote: "This is our demo line, so the area code isn't local. On your site it would be your own number.",
@@ -49,11 +49,11 @@ export const business = {
 
   hoursHeading: "Office hours",
   hours: [
-    { days: "Monday to Friday", hours: "7:00 am to 5:00 pm" },
-    { days: "Saturday", hours: "8:00 am to 1:00 pm" },
+    { days: "Monday to Friday", hours: "7:00 am to 5:00 pm", schema: { dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "07:00", closes: "17:00" } },
+    { days: "Saturday", hours: "8:00 am to 1:00 pm", schema: { dayOfWeek: ["Saturday"], opens: "08:00", closes: "13:00" } },
     { days: "Sunday", hours: "Closed" },
   ],
-  hoursNote: "Emergency visits run every day, 8\u00a0am to 8\u00a0pm. The phone is answered at any hour.",
+  hoursNote: "Emergency visits are available 8\u00a0am to 8\u00a0pm, including Sundays, except on scheduled holidays. The phone is answered at any hour.",
 
   nav: [
     { label: "Services", href: "/#services" },
@@ -71,6 +71,7 @@ export const business = {
   },
 
   hero: {
+    serviceLine: "Septic pump-outs in Boerne and the Hill Country",
     heading: "How full is your septic tank?",
     text: "Slide to your last pump-out to see where you stand and what it costs.",
     sliderLabel: "Last pumped",
@@ -91,6 +92,13 @@ export const business = {
       limit: "Pump before this line",
       depth: "{inches} in",
     },
+  },
+
+  practice: {
+    greeting: "This is Wyatt, the AI on Incodet's demo line, and calls are recorded. I'll answer as {{practice_company}} in {{practice_town}} for about a minute. Nothing gets booked. Go ahead and be your customer.",
+    instructions: "You are Wyatt, an AI receptionist practicing for {{practice_company}} in {{practice_town}}. This is a demo. Use only what the caller tells you. Never call tools, collect private details, make a booking or promise a visit. If asked about a price or an open time, say: On your real setup I'd use your prices and your calendar here. If a dangerous situation sounds real, stop pretending and ask whether it's real.",
+    seconds: 60,
+    toolsDisabled: "Booking tools are unavailable during practice calls.",
   },
 
   /** How fast the tank in the drawing fills, by household size. */
@@ -318,6 +326,48 @@ export const business = {
     ],
   },
 
+  trust: [
+    "Your Google reviews go here",
+    "Your licence number goes here",
+    "Your crew and truck photos go here",
+  ],
+
+  boerne: {
+    town: "Boerne",
+    href: "/areas/boerne",
+    title: "Septic service in Boerne",
+    intro: `A routine pump-out is ${PUMP_OUT} for most homes in our Boerne service area. Check ZIP codes 78006 and 78015, then tell us where the truck can reach your tank.`,
+    sections: [
+      {
+        heading: "Tell us how to reach the tank",
+        text: "For properties off a county road, let us know about gates, tight turns and steep or soft driveways when you book. If you know where the tank lids are, describe their location. Leave them closed.",
+      },
+      {
+        heading: "Check the address before you book",
+        text: "A Boerne mailing address can be inside or outside city limits. If you've just moved in and aren't sure whether the house has septic or city sewer, check the property records or ask the seller before scheduling a pump-out.",
+      },
+    ],
+  },
+
+  privacy: {
+    href: "/privacy",
+    title: "Privacy notice",
+    heading: "Your details on this demo",
+    draft: "Draft for Asif and Alif to approve. Bracketed details are pending confirmation.",
+    shortNotice: "This is a demo. Calls with Wyatt, our AI dispatcher, are recorded. Please don't share real private details.",
+    linkText: "How we handle your details",
+    intro: "Bluestem Ridge Septic is a demonstration run by Incodet. It is not a real septic company, and no truck will come. If you have a real septic problem, please call a local company.",
+    sections: [
+      { heading: "When you call or chat", text: "Wyatt is an AI, not a person. Calls are recorded and turned into text. We use this to run the demo and fix mistakes." },
+      { heading: "When you book", text: "We save the name, phone number, address, visit time and notes you give. The Incodet team gets an alert with those details, the way a real owner would." },
+      { heading: "What we don't do", text: "We don't sell your details. We don't call, text or email you because you tried the demo, unless you ask us to." },
+      { heading: "Who handles the data for us", text: "Cartesia runs the calls. Supabase stores bookings when configured. Telegram delivers our alerts. Vercel hosts this site. OpenRouter passes website chat messages to an OpenAI or Anthropic model." },
+      { heading: "Proposed retention", text: "The proposed retention for demo bookings is [14] days, pending an automated deletion job. Alerts are deleted after [number] days. Call recordings and transcripts are kept for [check the Cartesia setting, then write the number]." },
+      { heading: "Deleting your details", text: "Email [address] with the phone number you gave and we will delete your details within [number] days." },
+    ],
+    updated: "Last updated: [date]",
+  },
+
   coverage: {
     heading: "Check your ZIP code",
     label: "ZIP code",
@@ -350,6 +400,8 @@ export const business = {
     timeZone: "America/Chicago",
     slotMinutes: 60,
     daysAhead: 14,
+    /** MM-DD repeats annually. YYYY-MM-DD closes a single date. */
+    closedDates: ["01-01"],
     /** Same-day visits for this service only, every day of the week. */
     emergency: { service: "Backup or overflow", open: "08:00", close: "20:00", noticeMinutes: 90 },
     /** Demo only: shows about a third of the slots as already taken. */
@@ -362,7 +414,8 @@ export const business = {
       { day: 5, open: "08:00", close: "17:00" },
       { day: 6, open: "09:00", close: "13:00" },
     ],
-    emergencyNote: "Emergency visits run every day, Sundays too, 8\u00a0am to 8\u00a0pm.",
+    emergencyNote: "Emergency visits run 8\u00a0am to 8\u00a0pm, Sundays too, except on scheduled holidays.",
+    invalidPhone: "Enter a valid ten-digit US phone number.",
     today: "Today",
     dayLegend: "Pick a day",
     slotLegend: "Pick a time",
@@ -459,6 +512,8 @@ export const business = {
     siteUrl: "https://septic.incodet.com",
     title: "Bluestem Ridge Septic (demo) | Septic pump-outs in the Texas Hill Country",
     titleTemplate: "%s | Bluestem Ridge Septic (demo)",
+    shareLabel: "Sample site by Incodet",
+    shareImage: { url: "/septic-share.png", width: 1200, height: 630 },
   },
 } as const;
 

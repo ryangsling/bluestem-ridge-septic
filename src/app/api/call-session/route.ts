@@ -1,3 +1,5 @@
+import { business } from "@/config/business";
+import { practiceSession } from "@/lib/call/practice";
 import type { CallSession } from "@/lib/call/types";
 import { createLimiter, isSameOrigin, visitorOf } from "@/lib/guard";
 
@@ -38,6 +40,9 @@ export async function POST(request: Request) {
   if (isOverLimit(visitorOf(request))) return fail("too_many_calls", 429);
 
   try {
+    const code = new URL(request.url).searchParams.get("for");
+    const practice = code === null ? null : practiceSession(code);
+    if (code !== null && !practice) return fail("unknown_practice_link", 404);
     const response = await fetch(
       `${baseUrl}/v1/agents/webrtc/${encodeURIComponent(agentId)}/sessions`,
       {
@@ -47,7 +52,7 @@ export async function POST(request: Request) {
           "Content-Type": "application/json",
           "X-API-Key": apiKey,
         },
-        body: "{}",
+        body: JSON.stringify(practice ?? { dynamic_variables: { practice_mode: false } }),
         cache: "no-store",
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       },
@@ -63,7 +68,7 @@ export async function POST(request: Request) {
       console.error("[call-session] Cartesia answered without a url or token.");
       return fail("upstream", 502);
     }
-    return Response.json({ url, token } satisfies CallSession, {
+    return Response.json({ url, token, ...(practice && { maxSeconds: business.practice.seconds }) } satisfies CallSession, {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {

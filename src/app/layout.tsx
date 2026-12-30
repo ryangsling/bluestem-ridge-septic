@@ -21,7 +21,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(seo.siteUrl),
   title: { default: seo.title, template: seo.titleTemplate },
   description,
-  openGraph: { type: "website", siteName: business.name, title: seo.title, description },
+  openGraph: {
+    type: "website",
+    siteName: business.name,
+    title: seo.title,
+    description,
+    images: [{ ...seo.shareImage, alt: `${business.hero.heading} ${seo.shareLabel}` }],
+  },
   // A made-up company must not turn up when someone searches for a real one.
   robots: { index: false, follow: false },
 };

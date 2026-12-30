@@ -1,7 +1,8 @@
 "use client";
 
 import { MessageCircle, Phone, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 
 import { AskButton } from "@/components/assistant/AskButton";
 import { CallView } from "@/components/assistant/CallView";
@@ -17,6 +18,8 @@ const { assistant } = business;
 /** Wyatt: one panel for typing and talking. Mounted once, in the layout. */
 export function Assistant() {
   const { open, mode } = useAssistant();
+  const pathname = usePathname();
+  const [bookingVisible, setBookingVisible] = useState(false);
   const chat = useChat();
   const call = useAgentCall(assistant.call.maxSeconds);
   const panel = useRef<HTMLDivElement>(null);
@@ -26,6 +29,14 @@ export function Assistant() {
   useEffect(() => {
     if (open) panel.current?.focus({ preventScroll: true });
   }, [open, mode, call.state.status]);
+
+  useEffect(() => {
+    const form = document.getElementById(business.booking.anchor);
+    if (!form) return;
+    const observer = new IntersectionObserver(([entry]) => setBookingVisible(entry.isIntersecting));
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, [pathname]);
 
   function close() {
     if (onCall) call.end();
@@ -38,6 +49,7 @@ export function Assistant() {
   }
 
   if (!open) {
+    if (pathname === "/" && bookingVisible) return null;
     return (
       <div className="fixed right-6 bottom-6 z-30 hidden md:block">
         <AskButton variant="outline" className="bg-paper hover:bg-mist">

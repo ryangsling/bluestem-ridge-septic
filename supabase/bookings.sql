@@ -1,5 +1,5 @@
--- Run once in Supabase: SQL Editor, New query, paste, Run.
-create table public.bookings (
+-- Run in the Supabase SQL Editor for a fresh install or an existing demo.
+create table if not exists public.bookings (
   id          bigint generated always as identity primary key,
   reference   text not null unique,
   visit_date  date not null,
@@ -19,3 +19,10 @@ create table public.bookings (
 -- With row level security on and no policies, public keys see nothing.
 alter table public.bookings enable row level security;
 revoke all on public.bookings from anon, authenticated;
+grant select, insert, update, delete on public.bookings to service_role;
+
+alter table public.bookings
+  add column if not exists call_id text,
+  add column if not exists alert_status text
+    check (alert_status in ('pending', 'sent', 'failed')),
+  add column if not exists alert_attempts integer not null default 0;

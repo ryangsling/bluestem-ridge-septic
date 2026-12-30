@@ -1,3 +1,5 @@
+import { after } from "next/server";
+
 import { business } from "@/config/business";
 import { sendOwnerAlert } from "@/lib/owner-alert";
 
@@ -50,20 +52,31 @@ export async function getSlots(date: string, { emergency = false } = {}): Promis
 
 /** Saves a visit, then alerts the owner. Used by the website, chat and phone. */
 export async function createBooking(request: BookingRequest): Promise<BookingResult> {
+  const bookings = store();
+  const confirm = (id: string) => ({
+    id,
+    date: request.date,
+    time: request.time,
+    ...describeSlot(request.date, request.time, !request.callId),
+  });
+  const findRetry = () => request.callId
+    ? bookings.findCallBooking(request.date, request.time, request.callId)
+    : null;
+  const existing = await findRetry();
+  if (existing) return { ok: true, confirmation: confirm(existing) };
+
   const emergency = isEmergency(request.service);
   const times = listSlotTimes(request.date, emergency);
   if (!times?.includes(request.time)) return { ok: false, reason: "invalid" };
   if (!emergency && isSampleBooking(request.date, request.time)) return { ok: false, reason: "slot_taken" };
 
   const reference = `BR-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-  if (!(await store().save(reference, request))) return { ok: false, reason: "slot_taken" };
+  if (!(await bookings.save(reference, request))) {
+    const retry = await findRetry();
+    return retry ? { ok: true, confirmation: confirm(retry) } : { ok: false, reason: "slot_taken" };
+  }
 
-  const confirmation = {
-    id: reference,
-    date: request.date,
-    time: request.time,
-    ...describeSlot(request.date, request.time),
-  };
-  await sendOwnerAlert(request, confirmation);
+  const confirmation = confirm(reference);
+  after(() => sendOwnerAlert(bookings, request, confirmation));
   return { ok: true, confirmation };
 }

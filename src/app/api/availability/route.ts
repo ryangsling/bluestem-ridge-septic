@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 
+import { business } from "@/config/business";
 import { getDays, getSlots } from "@/lib/booking";
 
 /**
@@ -15,6 +16,9 @@ export async function GET(request: Request) {
   await connection();
 
   const { searchParams } = new URL(request.url);
+  if (searchParams.get("practice_mode") === "true") {
+    return Response.json({ error: business.practice.toolsDisabled }, { status: 403 });
+  }
   const date = searchParams.get("date");
   const options = { emergency: searchParams.get("emergency") === "true" };
 

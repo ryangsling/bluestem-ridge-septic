@@ -1,5 +1,6 @@
 import { business } from "@/config/business";
 
+import { checkBooking } from "./rules";
 import { bookingSources, type BookingRequest, type BookingSource } from "./types";
 
 const MAX_LENGTH = 300;
@@ -28,11 +29,14 @@ export function readBooking(
     source: bookingSources.includes(source) ? source : fallbackSource,
   };
 
-  const digits = booking.phone.replace(/\D/g, "");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(booking.date)) return { error: "The date must look like 2026-12-28." };
   if (!/^\d{2}:\d{2}$/.test(booking.time)) return { error: "The time must look like 14:00." };
-  if (booking.name.length < 2) return { error: "A name is needed." };
-  if (digits.length < 10 || digits.length > 11) return { error: "A ten-digit US phone number is needed." };
-  if (booking.address.length < 5) return { error: "The property address is needed." };
+  const details = checkBooking(booking, [...business.serviceArea.towns]);
+  if (!details.ok) return { error: details.say };
+  booking.phone = details.phone;
+  const callId = input.call_id;
+  if (booking.source === "phone" && typeof callId === "string" && /^[\w-]{1,128}$/.test(callId)) {
+    booking.callId = callId;
+  }
   return { booking };
 }

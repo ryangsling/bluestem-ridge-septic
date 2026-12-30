@@ -152,7 +152,8 @@ export function TankDrawing({ level, backingUp, label }: { level: number; backin
           <text x={middle} y={(waterTop + waterBottom) / 2 + 7} textAnchor="middle">{parts.water}</text>
         ) : null}
         {sludge > 30 ? <text x={middle} y={(Math.max(sludgeTop, LIMIT) + inner.bottom) / 2 + 8} textAnchor="middle">{parts.sludge}</text> : null}
-        <text x="1096" y="258">{parts.field}</text>
+        <text x="1096" y="258" className="hidden lg:inline">{parts.field}</text>
+        <text x="1097" y="169" textAnchor="end" className="lg:hidden">{parts.field}</text>
       </g>
     </svg>
   );

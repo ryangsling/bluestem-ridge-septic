@@ -10,7 +10,7 @@ import { TankDrawing } from "@/components/tank/TankDrawing";
 import { business } from "@/config/business";
 import { fill } from "@/lib/template";
 import { cn } from "@/lib/utils";
-import dusk from "../../../public/hill-country-dusk.jpg";
+import truck from "../../../public/hill-country-pump-truck.webp";
 
 const { hero, tankFill, pricing, cta, emergency } = business;
 
@@ -37,11 +37,12 @@ export function TankHero() {
     // reaches down to that line; below it is soil.
     <section className="grid bg-deep text-paper [--drawing:15.5rem] [--ground:calc(var(--drawing)*0.2744)] [--lift:0rem] lg:grid-cols-[minmax(2rem,1fr)_minmax(0,46rem)_minmax(0,30rem)_minmax(2rem,1fr)] lg:[--drawing:25rem] lg:[--lift:7rem]">
       <div className="relative col-span-full row-start-1 mb-[calc(var(--lift)-var(--ground))] overflow-hidden">
-        <Image src={dusk} alt="" fill priority sizes="100vw" placeholder="blur" className="object-cover object-[60%_100%]" />
-        <div className="absolute inset-0 bg-linear-to-b from-deep/80 via-deep/45 to-deep/20" />
+        <Image src={truck} alt="" fill preload sizes="100vw" placeholder="blur" className="object-cover object-[63%_60%] lg:object-[center_59%]" />
+        <div className="absolute inset-0 bg-linear-to-b from-deep/80 via-deep/65 to-deep/30 lg:bg-linear-to-r lg:from-deep/90 lg:via-deep/50 lg:to-deep/25" />
       </div>
 
       <div className="relative row-start-1 px-5 pt-24 pb-6 max-lg:col-start-1 lg:col-start-2 lg:self-center lg:px-0 lg:pt-24 lg:pr-16 lg:pb-32">
+        <p className="mb-3 max-w-[32ch] font-semibold text-paper lg:mb-4 lg:max-w-none lg:text-lg">{hero.serviceLine}</p>
         <h1 className="type-display">{hero.heading}</h1>
         <p className="mt-4 max-w-[34ch] text-lg leading-snug lg:mt-7 lg:text-2xl">{hero.text}</p>
       </div>

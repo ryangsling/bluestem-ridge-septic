@@ -27,6 +27,21 @@ export function createSupabaseStore(url: string, secretKey: string): BookingStor
       return new Set(rows.map((row) => row.visit_time.slice(0, 5)));
     },
 
+    async findCallBooking(date, time, callId) {
+      const query = new URLSearchParams({
+        select: "reference",
+        visit_date: `eq.${date}`,
+        visit_time: `eq.${time}`,
+        call_id: `eq.${callId}`,
+      });
+      const response = await fetch(`${endpoint}?${query}`, {
+        headers, cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      if (!response.ok) throw new Error(`Supabase retry lookup failed: ${response.status}`);
+      const rows = (await response.json()) as { reference: string }[];
+      return rows[0]?.reference ?? null;
+    },
+
     async save(reference, request) {
       const response = await fetch(endpoint, {
         method: "POST",
@@ -41,6 +56,8 @@ export function createSupabaseStore(url: string, secretKey: string): BookingStor
           address: request.address,
           notes: request.notes,
           source: request.source,
+          call_id: request.callId,
+          alert_status: "pending",
         }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
@@ -48,6 +65,17 @@ export function createSupabaseStore(url: string, secretKey: string): BookingStor
       if (response.status === 409) return false;
       if (!response.ok) throw new Error(`Supabase write failed: ${response.status}`);
       return true;
+    },
+
+    async recordAlert(reference, status, attempts) {
+      const query = new URLSearchParams({ reference: `eq.${reference}` });
+      const response = await fetch(`${endpoint}?${query}`, {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify({ alert_status: status, alert_attempts: attempts }),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      if (!response.ok) throw new Error(`Supabase alert status update failed: ${response.status}`);
     },
   };
 }

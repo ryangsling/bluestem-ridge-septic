@@ -29,6 +29,7 @@ export type BookingRequest = {
   /** What the crew should read first. Empty when there is nothing to add. */
   notes: string;
   source: BookingSource;
+  callId?: string;
 };
 
 export const bookingSources = ["website", "chat", "phone"] as const;
@@ -54,6 +55,9 @@ export type BookingResult =
 export interface BookingStore {
   /** Booked start times ("10:00") for one date. */
   takenTimes(date: string): Promise<Set<string>>;
+  /** Returns the existing reference for a retry from this call. */
+  findCallBooking(date: string, time: string, callId: string): Promise<string | null>;
   /** Returns false when someone else already has the slot. */
   save(reference: string, request: BookingRequest): Promise<boolean>;
+  recordAlert(reference: string, status: "sent" | "failed", attempts: number): Promise<void>;
 }

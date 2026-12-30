@@ -1,4 +1,5 @@
 import { Mic, Phone } from "lucide-react";
+import Link from "next/link";
 
 import { AskButton } from "@/components/assistant/AskButton";
 import { BookingWidget } from "@/components/BookingWidget";
@@ -10,6 +11,32 @@ import { ZipChecker } from "@/components/ZipChecker";
 import { business } from "@/config/business";
 
 const { booking, services, servicesSection, emergency, promise, serviceArea, coverage, faqSection, faqs, contact, cta, demo } = business;
+
+function BusinessDetails() {
+  const { name, demo, seo, hours, serviceArea, services, contact } = business;
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name,
+    url: seo.siteUrl,
+    description: `${demo.label}. ${demo.banner} ${business.description}`,
+    telephone: contact.phoneHref.slice(4),
+    areaServed: serviceArea.towns.map((town) => ({ "@type": "City", name: town })),
+    openingHoursSpecification: hours.flatMap((entry) =>
+      "schema" in entry ? [{ "@type": "OpeningHoursSpecification", ...entry.schema }] : [],
+    ),
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: business.footer.servicesHeading,
+      itemListElement: services.map((service) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: service.name },
+      })),
+    },
+  };
+
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
+}
 
 function Emergency() {
   return (
@@ -79,6 +106,20 @@ function Services() {
   );
 }
 
+function Trust() {
+  return (
+    <div className="container-site pb-14 lg:pb-24">
+      <ul className="grid gap-4 sm:grid-cols-3">
+        {business.trust.map((label) => (
+          <li key={label} className="grid min-h-24 place-items-center rounded-2xl border border-dashed border-muted-foreground px-5 py-5 text-center font-medium">
+            {label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Booking() {
   return (
     <section id={booking.anchor} className="section-y bg-ink text-paper">
@@ -113,7 +154,9 @@ function Area() {
         <ul className="grid grid-cols-2 content-start gap-x-6 lg:gap-x-10">
           {serviceArea.towns.map((town) => (
             <li key={town} className="border-t border-border py-3 text-xl leading-tight font-medium tracking-[-0.035em] lg:py-5 lg:text-[2rem]">
-              {town}
+              {town === business.boerne.town ? (
+                <Link href={business.boerne.href} className="underline decoration-1 underline-offset-4">{town}</Link>
+              ) : town}
             </li>
           ))}
         </ul>
@@ -136,9 +179,11 @@ function Questions() {
 export default function Home() {
   return (
     <>
+      <BusinessDetails />
       <TankHero />
       <Emergency />
       <Promise />
+      <Trust />
       <Services />
       <Booking />
       <Area />

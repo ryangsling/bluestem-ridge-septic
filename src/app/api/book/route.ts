@@ -1,3 +1,4 @@
+import { business } from "@/config/business";
 import { createBooking } from "@/lib/booking";
 import { readBooking } from "@/lib/booking/validate";
 import { createLimiter, visitorOf } from "@/lib/guard";
@@ -25,6 +26,9 @@ export async function POST(request: Request) {
   }
   if (typeof body !== "object" || body === null) return fail("Invalid body", 400);
   const input = body as Record<string, unknown>;
+  if (input.practice_mode === true || input.practice_mode === "true") {
+    return fail(business.practice.toolsDisabled, 403);
+  }
 
   // Honeypot: real visitors never see or fill this field.
   if (input.company) return fail("Rejected", 400);

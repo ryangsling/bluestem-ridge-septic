@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 
+import { business } from "@/config/business";
+import { cleanPhone } from "@/lib/booking/rules";
+
 /** Label above the control, plain-words error below it. */
 export function Field({
   id,
@@ -68,10 +71,7 @@ export function honeypotValue(form: HTMLFormElement): string {
 
 /** Shared validators, so every form applies the same rules. */
 export function phoneError(phone: string): string | undefined {
-  const digits = phone.replace(/\D/g, "");
-  return digits.length < 10 || digits.length > 11
-    ? "Please enter a 10-digit phone number."
-    : undefined;
+  return cleanPhone(phone) ? undefined : business.booking.invalidPhone;
 }
 
 export function nameError(name: string): string | undefined {

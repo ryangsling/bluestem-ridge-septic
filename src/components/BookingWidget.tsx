@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import { buttonClasses, choiceClass, inputClass } from "@/components/button-styles";
@@ -381,6 +382,10 @@ function BookingFlow({
           </button>
         </fieldset>
       ) : null}
+      <p className="type-small mt-4 text-muted-foreground">
+        {business.privacy.shortNotice}{" "}
+        <Link href={business.privacy.href} className="underline underline-offset-4">{business.privacy.linkText}</Link>
+      </p>
     </form>
   );
 }

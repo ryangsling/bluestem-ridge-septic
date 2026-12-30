@@ -12,7 +12,9 @@ class CallFailure extends Error {
 }
 
 async function requestSession(): Promise<CallSession> {
-  const response = await fetch("/api/call-session", { method: "POST" });
+  const code = new URLSearchParams(window.location.search).get("for");
+  const query = code === null ? "" : `?${new URLSearchParams({ for: code })}`;
+  const response = await fetch(`/api/call-session${query}`, { method: "POST" });
   if (response.status === 429) throw new CallFailure("busy");
   if (!response.ok) throw new CallFailure("failed");
   return (await response.json()) as CallSession;
@@ -28,6 +30,7 @@ export function useAgentCall(maxSeconds: number) {
   const [seconds, setSeconds] = useState(0);
   const room = useRef<Room | null>(null);
   const microphone = useRef<LocalAudioTrack | null>(null);
+  const sessionLimit = useRef(maxSeconds);
   const audioElements = useRef<HTMLMediaElement[]>([]);
   /** Goes up on every start and stop, so a late step of an old call is dropped. */
   const attempt = useRef(0);
@@ -73,6 +76,7 @@ export function useAgentCall(maxSeconds: number) {
 
       const session = await requestSession();
       if (stale()) return;
+      sessionLimit.current = session.maxSeconds ?? maxSeconds;
 
       const next = new Room();
       room.current = next;
@@ -113,7 +117,7 @@ export function useAgentCall(maxSeconds: number) {
         reason: error instanceof CallFailure ? error.reason : "failed",
       });
     }
-  }, [end, release]);
+  }, [end, maxSeconds, release]);
 
   const toggleMute = useCallback(async () => {
     const track = microphone.current;
@@ -130,10 +134,10 @@ export function useAgentCall(maxSeconds: number) {
     const timer = window.setInterval(() => {
       const elapsed = Math.floor((Date.now() - startedAt) / 1000);
       setSeconds(elapsed);
-      if (elapsed >= maxSeconds) end();
+      if (elapsed >= sessionLimit.current) end();
     }, 500);
     return () => window.clearInterval(timer);
-  }, [live, maxSeconds, end]);
+  }, [live, end]);
 
   useEffect(() => release, [release]);
 

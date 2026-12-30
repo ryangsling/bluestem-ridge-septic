@@ -1,9 +1,11 @@
 "use client";
 
 import { Mic, MicOff, PhoneOff } from "lucide-react";
+import Link from "next/link";
 
 import { buttonClasses } from "@/components/button-styles";
 import { business } from "@/config/business";
+import { closeAssistant } from "@/lib/assistant-store";
 import type { useAgentCall } from "@/lib/call/use-agent-call";
 
 const { assistant, contact } = business;
@@ -64,6 +66,15 @@ export function CallView({ call }: { call: ReturnType<typeof useAgentCall> }) {
           </p>
         </>
       )}
+      <p className="type-small mt-3 text-muted-foreground">
+        {business.privacy.shortNotice}{" "}
+        <Link href={business.privacy.href} onClick={() => {
+          if (state.status === "connecting" || state.status === "live") end();
+          closeAssistant();
+        }} className="underline underline-offset-4">
+          {business.privacy.linkText}
+        </Link>
+      </p>
     </div>
   );
 }

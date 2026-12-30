@@ -1,6 +1,9 @@
+import { setTimeout as delay } from "node:timers/promises";
+
 import { business } from "@/config/business";
+import { checkBooking } from "@/lib/booking/rules";
 import { isEmergency } from "@/lib/booking/schedule";
-import type { BookingConfirmation, BookingRequest } from "@/lib/booking/types";
+import type { BookingConfirmation, BookingRequest, BookingStore } from "@/lib/booking/types";
 
 const TIMEOUT_MS = 5000;
 
@@ -10,46 +13,54 @@ const bookedBy: Record<BookingRequest["source"], string> = {
   phone: `${business.assistant.name} on the phone`,
 };
 
-/**
- * Sends the owner a Telegram message for each new visit. A failed alert is
- * logged and never undoes the booking: the customer already has their slot.
- */
-export async function sendOwnerAlert(
-  request: BookingRequest,
-  confirmation: BookingConfirmation,
-): Promise<void> {
-  const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHAT_ID: chatId } = process.env;
-  if (!token || !chatId) {
-    console.warn(`[owner-alert] Telegram is not set up. ${confirmation.id} was booked with no alert.`);
-    return;
-  }
-
-  // Plain text, so nothing a visitor types can be read as formatting.
-  const message = [
-    `${isEmergency(request.service) ? "EMERGENCY visit" : "New visit"} booked: ${request.service}`,
-    `${confirmation.dayName}, ${confirmation.dateLabel} at ${confirmation.timeLabel}`,
-    "",
-    request.name,
-    request.phone,
-    request.address,
-    ...(request.notes ? ["", `Note: ${request.notes}`] : []),
-    "",
-    `Booked by ${bookedBy[request.source]}. Ref ${confirmation.id} (demo)`,
-  ].join("\n");
-
-  const baseUrl = process.env.TELEGRAM_BASE_URL ?? "https://api.telegram.org";
+async function deliver(url: string, chatId: string, message: string): Promise<boolean> {
   try {
-    const response = await fetch(`${baseUrl}/bot${token}/sendMessage`, {
+    const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chatId, text: message }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!response.ok) {
-      console.error(`[owner-alert] Telegram answered ${response.status} for ${confirmation.id}.`);
-    }
+    return response.ok;
   } catch {
-    // The error text can contain the URL, and the URL contains the token.
-    console.error(`[owner-alert] Could not reach Telegram for ${confirmation.id}.`);
+    return false;
   }
+}
+
+/** Records each delivery result and retries a failed Telegram alert once. */
+export async function sendOwnerAlert(
+  store: BookingStore,
+  request: BookingRequest,
+  confirmation: BookingConfirmation,
+): Promise<void> {
+  const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHAT_ID: chatId } = process.env;
+  const { id, dayName, dateLabel, timeLabel } = confirmation;
+  if (!token || !chatId) {
+    await store.recordAlert(id, "failed", 0);
+    return;
+  }
+
+  const details = checkBooking(request, [...business.serviceArea.towns]);
+  const needsCheck = details.ok ? details.needsCheck : [];
+  const message = [
+    `${isEmergency(request.service) ? "EMERGENCY visit" : "New visit"} booked: ${request.service}`,
+    `${dayName}, ${dateLabel} at ${timeLabel}`,
+    "",
+    request.name,
+    request.phone,
+    request.address,
+    ...(request.notes ? [`Note: ${request.notes}`] : []),
+    ...(needsCheck.length ? [`Please check: ${needsCheck.join(", ")}`] : []),
+    "",
+    `Booked by ${bookedBy[request.source]}. Ref ${id} (demo)`,
+  ].join("\n");
+
+  const baseUrl = process.env.TELEGRAM_BASE_URL ?? "https://api.telegram.org";
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const sent = await deliver(`${baseUrl}/bot${token}/sendMessage`, chatId, message);
+    await store.recordAlert(id, sent ? "sent" : "failed", attempt);
+    if (sent) return;
+    if (attempt === 1) await delay(1000);
+  }
+  console.warn(`[owner-alert] Telegram delivery failed after two attempts for ${id}.`);
 }

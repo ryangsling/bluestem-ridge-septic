@@ -38,6 +38,8 @@ function minutesNow(): number {
 }
 
 function hoursFor(date: Date, emergency: boolean) {
+  const iso = isoDate(date);
+  if (booking.closedDates.some((closed) => closed === iso || closed === iso.slice(5))) return;
   if (emergency) return booking.emergency;
   const weekday = date.getUTCDay();
   return booking.workingHours.find((entry) => entry.day === weekday);
@@ -116,9 +118,9 @@ export function listSlotTimes(date: string, emergency: boolean): string[] | null
 }
 
 /** Display labels for a confirmed date and time. */
-export function describeSlot(date: string, time: string) {
+export function describeSlot(date: string, time: string, relative = true) {
   const day = new Date(`${date}T00:00:00Z`);
-  const isToday = date === isoDate(todayInBusinessZone());
+  const isToday = relative && date === isoDate(todayInBusinessZone());
   const weekday = format(day, { weekday: "long" });
   const timeLabel = formatTime(time);
   return {

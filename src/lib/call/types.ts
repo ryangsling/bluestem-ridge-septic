@@ -1,5 +1,5 @@
 /** What the browser needs to join one call. The token is short-lived. */
-export type CallSession = { url: string; token: string };
+export type CallSession = { url: string; token: string; maxSeconds?: number };
 
 export type CallError = "mic" | "busy" | "failed";
 

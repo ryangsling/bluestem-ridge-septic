@@ -11,7 +11,7 @@ import { createLimiter, isSameOrigin, visitorOf } from "@/lib/guard";
  * Each message costs money, so length, history and rate are all capped.
  */
 
-const DEFAULT_MODEL = "openai/gpt-5.4-mini";
+const MODELS = ["openai/gpt-5.4-mini", "anthropic/claude-haiku-4.5"];
 const MAX_TURNS = 24;
 const MAX_CHARS = 600;
 const MAX_TOOL_ROUNDS = 5;
@@ -81,7 +81,8 @@ export async function POST(request: Request) {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: process.env.OPENROUTER_MODEL ?? DEFAULT_MODEL,
+          models: MODELS,
+          provider: { require_parameters: true },
           messages,
           tools: chatTools,
           // On the last round it has to answer with what it has.

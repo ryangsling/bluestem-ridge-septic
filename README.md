@@ -2,7 +2,7 @@
 
 A demo website for a made-up Texas septic company. Visitors can see a price
 range, chat with Wyatt (the AI dispatcher), talk to him in the browser, call
-him, and book a visit. Every booking sends the owner a Telegram message.
+him, and book a visit. Telegram delivery is recorded on the booking and retried once if it fails.
 
 All text, prices, towns and opening hours are in `src/config/business.ts`.
 The chat reads the same file, so changing a price there changes it everywhere
@@ -20,6 +20,10 @@ except the phone agent, which is set up in Cartesia.
 5. **Cartesia**: point the agent's three tools at
    `https://septic.incodet.com/api/availability` and `/api/book`, and give the
    two calendar tools an `emergency` query parameter (true for a backup).
+   Map `call_id` on the booking tool to Cartesia's `system__conversation_id`.
+   For practice links, map `practice_mode` from the Cartesia dynamic variable
+   on all three tools, in the query for availability and the JSON body for booking.
+   Verify these mappings before enabling practice links.
 
 | Variable | Where it comes from | Without it |
 | --- | --- | --- |
@@ -28,6 +32,7 @@ except the phone agent, which is set up in Cartesia.
 | `CARTESIA_AGENT_ID` | Already in `.env.example` | Same |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Step 2 | Bookings work, no alert |
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Supabase, Settings, API Keys, secret key | Bookings are lost on restart |
+| `WYATT_PRACTICE_LINKS` | Server-side JSON mapping opaque codes to `{"company":"Example Septic","town":"Boerne"}` records | Practice links are disabled |
 
 Never put these in the code, a chat or a screenshot.
 
@@ -41,9 +46,8 @@ npm run dev
 
 ## How booking works
 
-- "Backup or overflow" is the emergency service: bookable today, any day of the
-  week, 8 am to 8 pm, with 90 minutes' notice. Everything else starts tomorrow,
-  in office hours. Both rules are in `booking` in `business.ts`.
+- "Backup or overflow" can be booked today, 8 am to 8 pm, with 90 minutes' notice.
+  Routine visits start tomorrow. The `closedDates` list applies to both.
 - There is one pump-out price, `PUMP_OUT` at the top of `business.ts`.
 
 ## Before using this for a real client
